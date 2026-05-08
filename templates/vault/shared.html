@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Shared with me - VSMfiles{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-people me-2" style="color: var(--green);"></i>Shared with me</h1>
+</div>
+
+{% if shared_files %}
+<div class="file-table-wrap">
+<table class="file-table">
+    <thead><tr><th style="width: 35%">Name</th><th>Shared by</th><th>Permission</th><th>Shared</th><th style="width: 100px">Actions</th></tr></thead>
+    <tbody>
+        {% for sf in shared_files %}
+        <tr>
+            <td>
+                <div class="file-name-cell">
+                    <div class="file-icon {% if sf.file.is_pdf %}pdf{% elif sf.file.is_image %}image{% elif sf.file.is_document %}doc{% else %}other{% endif %}">
+                        <i class="{{ sf.file.icon_class }}"></i>
+                    </div>
+                    <a href="{% url 'preview_file' sf.file.id %}" class="file-name-text">{{ sf.file.filename }}</a>
+                </div>
+            </td>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="user-avatar" style="width:28px;height:28px;font-size:0.7rem;">{{ sf.shared_by.username|make_list|first|upper }}</div>
+                    <span class="small">{{ sf.shared_by.username }}</span>
+                </div>
+            </td>
+            <td><span class="badge bg-{% if sf.permission == 'edit' %}primary{% else %}secondary{% endif %} bg-opacity-10 text-{% if sf.permission == 'edit' %}primary{% else %}secondary{% endif %} rounded-pill">{{ sf.permission|title }}</span></td>
+            <td class="small text-muted">{{ sf.shared_at|timesince }} ago</td>
+            <td>
+                <div class="file-actions">
+                    <a href="{% url 'preview_file' sf.file.id %}" class="btn" title="View"><i class="bi bi-eye"></i></a>
+                    <a href="{% url 'download_file' sf.file.id %}" class="btn" title="Download"><i class="bi bi-download"></i></a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-people"></i>
+    <h3>Nothing shared yet</h3>
+    <p>Files that others share with you will appear here.</p>
+</div>
+{% endif %}
+{% endblock %}

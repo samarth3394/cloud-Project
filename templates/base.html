@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VSMfiles{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-w: 260px;
+            --topbar-h: 68px;
+            --blue-50: #eff6ff;
+            --blue-100: #dbeafe;
+            --blue-200: #bfdbfe;
+            --blue-500: #3b82f6;
+            --blue-600: #2563eb;
+            --blue-700: #1d4ed8;
+            --bg: url('https://www.transparenttextures.com/patterns/cubes.png'), linear-gradient(135deg, #e0e7ff 0%, #f8fafc 50%, #e0e7ff 100%);
+            --bg-white: rgba(255, 255, 255, 0.75);
+            --bg-card: rgba(255, 255, 255, 0.65);
+            --bg-sidebar: rgba(255, 255, 255, 0.75);
+            --text-dark: #1e293b;
+            --text-mid: #475569;
+            --text-light: #94a3b8;
+            --text-blue: #2563eb;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.06);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.08);
+            --radius: 14px;
+            --radius-sm: 10px;
+            --green: #22c55e; --red: #ef4444; --orange: #f59e0b; --purple: #8b5cf6; --pink: #ec4899;
+        }
+        * { box-sizing: border-box; margin: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+
+        /* ═══ TOPBAR ═══ */
+        .topbar {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: var(--topbar-h);
+            background: var(--bg-white);
+            border-bottom: 1px solid rgba(255,255,255,0.4);
+            z-index: 1000;
+            display: flex; align-items: center;
+            padding: 0 28px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .topbar-brand {
+            display: flex; align-items: center; gap: 10px;
+            width: var(--sidebar-w); flex-shrink: 0;
+            font-weight: 800; font-size: 1.3rem;
+            color: var(--blue-600);
+            text-decoration: none;
+        }
+        .topbar-brand i { font-size: 1.6rem; }
+        .topbar-search {
+            flex: 1; max-width: 560px;
+            position: relative; margin: 0 32px;
+        }
+        .topbar-search input {
+            width: 100%; padding: 11px 16px 11px 44px;
+            background: var(--blue-50);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: var(--text-dark);
+            font-size: 0.9rem; font-weight: 500;
+            transition: all 0.25s;
+        }
+        .topbar-search input::placeholder { color: var(--text-light); }
+        .topbar-search input:focus {
+            outline: none;
+            background: var(--bg-white);
+            border-color: var(--blue-500);
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+        }
+        .topbar-search i {
+            position: absolute; left: 15px; top: 50%;
+            transform: translateY(-50%); color: var(--text-light); font-size: 1.05rem;
+        }
+        .topbar-right {
+            display: flex; align-items: center; gap: 8px;
+            margin-left: auto;
+        }
+        .topbar-icon {
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px; color: var(--text-mid);
+            cursor: pointer; transition: all 0.2s; font-size: 1.15rem;
+            background: transparent; border: none;
+        }
+        .topbar-icon:hover { background: var(--blue-50); color: var(--blue-600); }
+        .topbar-user {
+            display: flex; align-items: center; gap: 10px;
+            padding: 4px 6px 4px 14px; cursor: pointer;
+            border-radius: 28px; transition: all 0.2s;
+        }
+        .topbar-user:hover { background: var(--blue-50); }
+        .topbar-user-name { font-weight: 600; font-size: 0.88rem; color: var(--text-dark); }
+        .user-avatar {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue-500), var(--purple));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 0.9rem;
+            color: white; flex-shrink: 0;
+        }
+
+        /* ═══ SIDEBAR ═══ */
+        .sidebar {
+            position: fixed; top: var(--topbar-h); left: 0;
+            width: var(--sidebar-w);
+            height: calc(100vh - var(--topbar-h));
+            background: var(--bg-sidebar);
+            border-right: 1px solid rgba(255,255,255,0.4);
+            overflow-y: auto; padding: 20px 14px;
+            z-index: 999;
+            display: flex; flex-direction: column;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 4px 0 24px rgba(0,0,0,0.02);
+        }
+        .upload-btn {
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; width: 100%; padding: 10px 18px;
+            background: rgba(255,255,255,0.9);
+            color: var(--blue-600);
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 20px;
+            font-weight: 600; font-size: 0.9rem;
+            cursor: pointer; transition: all 0.25s;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(59,130,246,0.1);
+        }
+        .upload-btn:hover {
+            background: var(--blue-50);
+            border-color: var(--blue-500);
+            box-shadow: 0 4px 16px rgba(59,130,246,0.15);
+            transform: translateY(-1px);
+        }
+        .sidebar-nav { flex: 1; }
+        .sidebar-btn {
+            display: flex; align-items: center; width: 100%;
+            padding: 11px 18px; margin-bottom: 2px;
+            border: none; background: none;
+            color: var(--text-mid);
+            border-radius: var(--radius-sm); font-size: 0.9rem;
+            cursor: pointer; transition: all 0.15s;
+            text-decoration: none; font-weight: 500;
+        }
+        .sidebar-btn:hover { background: var(--blue-50); color: var(--text-dark); }
+        .sidebar-btn.active {
+            background: rgba(59,130,246,0.15);
+            color: var(--blue-700);
+            font-weight: 700;
+        }
+        .sidebar-btn i {
+            font-size: 1.2rem; margin-right: 14px;
+            width: 22px; text-align: center;
+        }
+        .sidebar-btn .badge-count {
+            margin-left: auto;
+            background: var(--blue-100);
+            color: var(--blue-600);
+            padding: 2px 10px; border-radius: 12px;
+            font-size: 0.72rem; font-weight: 700;
+        }
+        .sidebar-divider { border: none; border-top: 1px solid var(--border); margin: 16px 8px; }
+        .sidebar-section {
+            padding: 0 18px;
+            font-size: 0.7rem; text-transform: uppercase;
+            letter-spacing: 2px; color: var(--text-light);
+            margin-bottom: 12px; font-weight: 700;
+        }
+        .storage-widget { padding: 4px 18px 16px; }
+        .storage-item {
+            display: flex; align-items: center; gap: 10px;
+            margin-bottom: 12px;
+        }
+        .storage-item i { font-size: 1.1rem; color: var(--blue-600); }
+        .storage-item-label { font-size: 0.82rem; font-weight: 600; color: var(--blue-600); }
+        .storage-bar-bg {
+            height: 5px; background: var(--blue-50);
+            border-radius: 3px; overflow: hidden;
+            margin-top: 4px;
+        }
+        .storage-bar-fill {
+            height: 100%; border-radius: 3px;
+            background: linear-gradient(90deg, var(--blue-500), var(--blue-600));
+            transition: width 0.6s ease;
+        }
+        .storage-label {
+            font-size: 0.75rem; color: var(--text-light);
+            margin-top: 4px; font-weight: 500;
+        }
+
+        /* ═══ MAIN ═══ */
+        .main-content {
+            margin-left: var(--sidebar-w);
+            margin-top: var(--topbar-h);
+            padding: 28px 36px;
+            min-height: calc(100vh - var(--topbar-h));
+        }
+
+        /* Page */
+        .page-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 28px;
+        }
+        .page-header h1 {
+            font-size: 1.6rem; font-weight: 800; margin: 0;
+            color: var(--text-dark);
+        }
+        .section-title {
+            font-size: 0.72rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 2px;
+            color: var(--text-light); margin-bottom: 16px;
+        }
+
+        /* Quick Access */
+        .quick-access-grid {
+            display: flex; gap: 14px; overflow-x: auto;
+            padding-bottom: 8px; margin-bottom: 32px;
+            scrollbar-width: thin;
+        }
+        .quick-card {
+            min-width: 220px; max-width: 260px; padding: 20px;
+            background: linear-gradient(135deg, var(--blue-500), var(--blue-700));
+            border-radius: var(--radius);
+            cursor: pointer; transition: all 0.25s;
+            text-decoration: none; color: white;
+            box-shadow: 0 4px 16px rgba(37,99,235,0.2);
+            position: relative; overflow: hidden;
+        }
+        .quick-card::after {
+            content: ''; position: absolute; top: -30%; right: -20%;
+            width: 140px; height: 140px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+        }
+        .quick-card:nth-child(2) { background: linear-gradient(135deg, var(--purple), #6d28d9); box-shadow: 0 4px 16px rgba(139,92,246,0.2); }
+        .quick-card:nth-child(3) { background: linear-gradient(135deg, var(--green), #15803d); box-shadow: 0 4px 16px rgba(34,197,94,0.2); }
+        .quick-card:nth-child(4) { background: linear-gradient(135deg, var(--orange), #d97706); box-shadow: 0 4px 16px rgba(245,158,11,0.2); }
+        .quick-card:hover { transform: translateY(-3px); color: white; }
+        .quick-card-icon { font-size: 2rem; margin-bottom: 10px; opacity: 0.9; }
+        .quick-card-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
+        .quick-card-meta { font-size: 0.75rem; opacity: 0.8; }
+
+        /* File Table */
+        .file-table-wrap {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.04);
+            border: 1px solid rgba(255,255,255,0.6);
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .file-table { width: 100%; border-collapse: collapse; }
+        .file-table thead th {
+            font-size: 0.7rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--text-light); padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            background: var(--blue-50);
+        }
+        .file-table tbody tr {
+            transition: background 0.15s;
+        }
+        .file-table tbody tr:hover { background: var(--blue-50); }
+        .file-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.88rem;
+            vertical-align: middle;
+            color: var(--text-mid);
+        }
+        .file-name-cell {
+            display: flex; align-items: center; gap: 12px;
+        }
+        .file-icon {
+            width: 40px; height: 40px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+        .file-icon.pdf { background: #fef2f2; color: var(--red); }
+        .file-icon.image { background: #f0fdf4; color: var(--green); }
+        .file-icon.doc { background: #eff6ff; color: var(--blue-600); }
+        .file-icon.video { background: #faf5ff; color: var(--purple); }
+        .file-icon.audio { background: #fff7ed; color: var(--orange); }
+        .file-icon.other { background: var(--blue-50); color: var(--text-light); }
+        .file-name-text {
+            font-weight: 600; color: var(--text-dark);
+            text-decoration: none;
+        }
+        .file-name-text:hover { color: var(--blue-600); }
+        .file-actions { display: flex; gap: 2px; }
+        .file-actions .btn {
+            width: 34px; height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0; border-radius: 10px;
+            color: var(--text-light); border: none;
+            transition: all 0.15s; background: transparent;
+        }
+        .file-actions .btn:hover { background: var(--blue-100); color: var(--blue-600); }
+        .file-actions .btn-outline-danger:hover { background: #fef2f2; color: var(--red); }
+
+        /* Star */
+        .star-btn { cursor: pointer; transition: all 0.15s; }
+        .star-btn:hover { transform: scale(1.2); }
+        .star-btn.starred { color: var(--orange); }
+        .star-btn.unstarred { color: var(--text-light); }
+
+        /* Folder Cards */
+        .folder-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px; margin-bottom: 28px;
+        }
+        .folder-card {
+            display: flex; align-items: center; gap: 12px;
+            padding: 16px 18px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: var(--radius-sm);
+            cursor: pointer; transition: all 0.2s;
+            text-decoration: none; color: inherit;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .folder-card:hover {
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+            background: rgba(255, 255, 255, 0.8); color: inherit;
+        }
+        .folder-card i { font-size: 1.5rem; color: var(--orange); }
+        .folder-card span { font-weight: 600; font-size: 0.88rem; }
+        .folder-delete-btn {
+            opacity: 0; transition: opacity 0.2s;
+            width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0; border-radius: 8px; font-size: 0.8rem;
+            background: transparent; border: 1px solid transparent;
+            color: var(--red); cursor: pointer;
+        }
+        .folder-card-wrapper:hover .folder-delete-btn { opacity: 1; }
+        .folder-delete-btn:hover { background: #fef2f2; border-color: #fecaca; }
+
+        /* Modals */
+        .modal-content {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+        .modal-header { border-bottom: 1px solid var(--border); }
+        .modal-footer { border-top: 1px solid var(--border); }
+        .form-control, .form-select {
+            background: var(--blue-50);
+            border: 2px solid var(--border);
+            color: var(--text-dark);
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+        }
+        .form-control:focus, .form-select:focus {
+            background: var(--bg-white);
+            border-color: var(--blue-500);
+            color: var(--text-dark);
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+        }
+        .upload-zone {
+            border: 2px dashed var(--blue-200);
+            border-radius: 16px; padding: 40px;
+            text-align: center; cursor: pointer;
+            transition: all 0.2s;
+            background: var(--blue-50);
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--blue-500);
+            background: var(--blue-100);
+        }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state > i { font-size: 4rem; color: var(--blue-200); margin-bottom: 16px; display: inline-block; }
+        .empty-state h3 { font-weight: 700; margin-bottom: 8px; color: var(--text-dark); }
+        .empty-state p { color: var(--text-light); margin-bottom: 20px; }
+
+        /* Breadcrumbs */
+        .breadcrumb { margin-bottom: 0; font-size: 0.85rem; }
+        .breadcrumb-item a { color: var(--blue-600); text-decoration: none; font-weight: 600; }
+        .breadcrumb-item.active { color: var(--text-light); }
+
+        /* Alert */
+        .alert {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            color: var(--text-dark);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .text-purple { color: var(--purple) !important; }
+        .badge { font-weight: 600; }
+
+        /* Buttons sizes fixing */
+        .btn { padding: 6px 14px; font-size: 0.88rem; border-radius: 8px; font-weight: 500; }
+        .btn-sm { padding: 4px 10px; font-size: 0.8rem; border-radius: 6px; }
+        
+        /* Btn primary */
+        .btn-primary {
+            background: var(--blue-600);
+            border-color: var(--blue-600);
+            border-radius: 28px; font-weight: 600;
+        }
+        .btn-primary:hover {
+            background: var(--blue-700);
+            border-color: var(--blue-700);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 20px 16px; }
+            .topbar-brand { width: auto; }
+            .topbar-search { display: none; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--blue-200); border-radius: 3px; }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <a class="topbar-brand" href="{% url 'index' %}">
+            <i class="bi bi-cloud-check-fill"></i> VSMfiles
+        </a>
+        {% if user.is_authenticated %}
+        <div class="topbar-search">
+            <form method="GET" action="{% url 'dashboard' %}">
+                <i class="bi bi-search"></i>
+                <input type="text" name="q" placeholder="Search Drive..." value="{{ query|default:'' }}">
+            </form>
+        </div>
+        <div class="topbar-right">
+            <a href="{% url 'analytics' %}" class="topbar-icon" title="Storage"><i class="bi bi-pie-chart"></i></a>
+            <button class="topbar-icon" title="Notifications"><i class="bi bi-bell"></i></button>
+            <button class="topbar-icon" title="Settings"><i class="bi bi-gear"></i></button>
+            <div class="dropdown">
+                <div class="topbar-user" data-bs-toggle="dropdown">
+                    <span class="topbar-user-name d-none d-lg-inline">{{ user.username }}</span>
+                    <div class="user-avatar">{{ user.username|make_list|first|upper }}</div>
+                </div>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><span class="dropdown-item-text text-muted small">Signed in as <b>{{ user.username }}</b></span></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'analytics' %}"><i class="bi bi-bar-chart me-2"></i>Storage Analytics</a></li>
+                    <li>
+                        <form action="{% url 'account_logout' %}" method="post">
+                            {% csrf_token %}
+                            <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        {% else %}
+        <div class="topbar-right">
+            <a href="{% url 'account_login' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">Login</a>
+            <a href="{% url 'signup' %}" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">Sign Up</a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if user.is_authenticated %}
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <button class="upload-btn" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="bi bi-plus-lg"></i> Upload New File
+        </button>
+
+        <div class="sidebar-nav">
+            <a href="{% url 'dashboard' %}" class="sidebar-btn {% if active_page == 'drive' %}active{% endif %}">
+                <i class="bi bi-pencil-square"></i> My drive
+            </a>
+            <a href="{% url 'shared' %}" class="sidebar-btn {% if active_page == 'shared' %}active{% endif %}">
+                <i class="bi bi-people"></i> Shared with me
+                {% if shared_count %}<span class="badge-count">{{ shared_count }}</span>{% endif %}
+            </a>
+            <a href="{% url 'recent' %}" class="sidebar-btn {% if active_page == 'recent' %}active{% endif %}">
+                <i class="bi bi-clock-history"></i> Recent
+            </a>
+            <a href="{% url 'starred' %}" class="sidebar-btn {% if active_page == 'starred' %}active{% endif %}">
+                <i class="bi bi-star"></i> Starred
+                {% if starred_count %}<span class="badge-count">{{ starred_count }}</span>{% endif %}
+            </a>
+            <a href="{% url 'trash' %}" class="sidebar-btn {% if active_page == 'trash' %}active{% endif %}">
+                <i class="bi bi-trash3"></i> Trash
+                {% if trash_count %}<span class="badge-count">{{ trash_count }}</span>{% endif %}
+            </a>
+        </div>
+
+        {% if storage_stats %}
+        <hr class="sidebar-divider">
+        <div class="sidebar-section">Storage Details</div>
+        <div class="storage-widget">
+            <div class="storage-item">
+                <i class="bi bi-hdd"></i>
+                <span class="storage-item-label">Storage</span>
+            </div>
+            <div class="storage-bar-bg">
+                <div class="storage-bar-fill" style="width: {{ storage_stats.percent }}%"></div>
+            </div>
+            <div class="storage-label">{{ storage_stats.total_used|filesizeformat }} of {{ storage_stats.max_storage|filesizeformat }} used</div>
+
+            <div class="storage-item mt-3">
+                <i class="bi bi-image"></i>
+                <span class="storage-item-label">Photos</span>
+            </div>
+            <div class="storage-bar-bg">
+                <div class="storage-bar-fill" style="width: {% widthratio storage_stats.total_images storage_stats.total_files 100 %}%;background: linear-gradient(90deg, var(--green), #16a34a);"></div>
+            </div>
+            <div class="storage-label">{{ storage_stats.total_images }} photos</div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- MAIN CONTENT -->
+    <div class="{% if user.is_authenticated %}main-content{% else %}container py-5{% endif %}" style="{% if not user.is_authenticated %}margin-top: 68px;{% endif %}">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-dismissible fade show mb-3" role="alert">
+                    {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill text-success me-2"></i>
+                    {% elif message.tags == 'error' %}<i class="bi bi-exclamation-circle-fill text-danger me-2"></i>
+                    {% endif %}
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- UPLOAD MODAL -->
+    {% if user.is_authenticated %}
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Upload to {% if current_folder %}{{ current_folder.name }}{% else %}My Drive{% endif %}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{% url 'upload_file' %}" method="post" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        {% csrf_token %}
+                        <input type="hidden" name="folder_id" value="{{ current_folder.id|default:'' }}">
+                        <div class="upload-zone" id="dropZone">
+                            <i class="bi bi-cloud-arrow-up display-3" style="color: var(--blue-500);"></i>
+                            <p class="mt-2 mb-0 fw-semibold">Drag & drop files here</p>
+                            <p class="text-muted small">or click to browse • Max 1GB per file</p>
+                            <input type="file" name="file" id="fileInput" class="d-none" required>
+                        </div>
+                        <div id="fileInfo" class="small mt-2 d-none fw-semibold" style="color: var(--blue-600);"></div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOLDER MODAL -->
+    <div class="modal fade" id="folderModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">New Folder</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{% url 'create_folder' %}" method="post">
+                    <div class="modal-body">
+                        {% csrf_token %}
+                        <input type="hidden" name="parent_id" value="{{ current_folder.id|default:'' }}">
+                        <input type="text" name="name" class="form-control" placeholder="Enter folder name" required>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Create</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Upload Drag & Drop
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        if (dropZone) {
+            dropZone.onclick = () => fileInput.click();
+            dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('dragover'); };
+            dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+            dropZone.ondrop = (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); fileInput.files = e.dataTransfer.files; showFile(); };
+            fileInput.onchange = showFile;
+            function showFile() {
+                if (fileInput.files.length) {
+                    const sz = fileInput.files[0].size;
+                    const unit = sz > 1048576 ? (sz / 1048576).toFixed(2) + ' MB' : (sz / 1024).toFixed(1) + ' KB';
+                    fileInfo.textContent = '📄 ' + fileInput.files[0].name + ' (' + unit + ')';
+                    fileInfo.classList.remove('d-none');
+                }
+            }
+        }
+
+        // Star toggle AJAX
+        document.querySelectorAll('.star-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                e.preventDefault(); e.stopPropagation();
+                fetch(btn.dataset.url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(r => r.json())
+                    .then(d => {
+                        if(d.error) {
+                            console.error(d.error);
+                            return;
+                        }
+                        btn.classList.toggle('starred', d.starred);
+                        btn.classList.toggle('unstarred', !d.starred);
+                        btn.innerHTML = d.starred ? '<i class="bi bi-star-fill text-warning"></i>' : '<i class="bi bi-star"></i>';
+                    });
+            };
+        });
+
+        // Share link copy
+        document.querySelectorAll('.share-copy-btn').forEach(btn => {
+            btn.onclick = () => {
+                navigator.clipboard.writeText(btn.dataset.url).then(() => {
+                    btn.innerHTML = '<i class="bi bi-check2"></i>';
+                    setTimeout(() => btn.innerHTML = '<i class="bi bi-link-45deg"></i>', 1500);
+                });
+            };
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

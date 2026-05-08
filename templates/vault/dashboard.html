@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}My Drive - VSMfiles{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-hdd me-2" style="color: var(--blue-500);"></i>My Drive</h1>
+        <nav aria-label="breadcrumb" class="mt-1">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Root</a></li>
+                {% for crumb in breadcrumbs %}
+                    <li class="breadcrumb-item"><a href="{% url 'dashboard_with_folder' crumb.id %}">{{ crumb.name }}</a></li>
+                {% endfor %}
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-light rounded-pill px-3 fw-semibold border" data-bs-toggle="modal" data-bs-target="#folderModal">
+            <i class="bi bi-folder-plus me-1"></i> New Folder
+        </button>
+        <button class="btn btn-primary rounded-pill px-3 fw-semibold" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="bi bi-plus-lg me-1"></i> Upload
+        </button>
+    </div>
+</div>
+
+<!-- Quick Access (Recent) -->
+{% if recent_files and not current_folder and not query %}
+<div class="section-title">Quick Access</div>
+<div class="quick-access-grid">
+    {% for rf in recent_files %}
+    <a href="{% url 'preview_file' rf.id %}" class="quick-card">
+        <div class="quick-card-icon"><i class="{{ rf.icon_class }}"></i></div>
+        <div class="quick-card-name text-truncate">{{ rf.filename }}</div>
+        <div class="quick-card-meta">{{ rf.uploaded_at|timesince }} ago</div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Folders -->
+{% if folders %}
+<div class="section-title">Folders</div>
+<div class="folder-grid">
+    {% for folder in folders %}
+    <div class="folder-card-wrapper" style="position: relative;">
+        <a href="{% url 'dashboard_with_folder' folder.id %}" class="folder-card">
+            <i class="bi bi-folder-fill"></i>
+            <span class="text-truncate">{{ folder.name }}</span>
+        </a>
+        <form action="{% url 'delete_folder' folder.id %}" method="post" class="d-inline" style="position: absolute; top: 10px; right: 10px; z-index: 2;">
+            {% csrf_token %}
+            <button type="submit" class="folder-delete-btn" title="Delete folder" onclick="return confirm('Delete folder \'{{ folder.name }}\'? Files will be moved to Trash.')">
+                <i class="bi bi-trash3"></i>
+            </button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Files Table -->
+<div class="section-title">All Files</div>
+{% if files %}
+<div class="file-table-wrap">
+<table class="file-table">
+    <thead>
+        <tr>
+            <th style="width: 38%">Name</th>
+            <th>Owner</th>
+            <th>Last Modified</th>
+            <th>File Size</th>
+            <th style="width: 160px">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for file in files %}
+        <tr>
+            <td>
+                <div class="file-name-cell">
+                    <div class="file-icon {% if file.is_pdf %}pdf{% elif file.is_image %}image{% elif file.is_document %}doc{% elif file.is_video %}video{% elif file.is_audio %}audio{% else %}other{% endif %}">
+                        <i class="{{ file.icon_class }}"></i>
+                    </div>
+                    <div>
+                        <a href="{% url 'preview_file' file.id %}" class="file-name-text">{{ file.filename }}</a>
+                        {% if file.version > 1 %}<span class="badge bg-primary bg-opacity-10 text-primary ms-1 small">v{{ file.version }}</span>{% endif %}
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="user-avatar" style="width:28px;height:28px;font-size:0.7rem;">{{ file.user.username|make_list|first|upper }}</div>
+                    <span class="small">{{ file.user.username }}</span>
+                </div>
+            </td>
+            <td class="small">{{ file.updated_at|date:"M d, Y - h:i A" }}</td>
+            <td class="small fw-semibold">{{ file.size|filesizeformat }}</td>
+            <td>
+                <div class="file-actions">
+                    <span class="star-btn {{ file.is_starred|yesno:'starred,unstarred' }} btn" data-url="{% url 'toggle_star' file.id %}" title="Star">
+                        <i class="bi bi-star{% if file.is_starred %}-fill{% endif %}"></i>
+                    </span>
+                    <a href="{% url 'download_file' file.id %}" class="btn" title="Download"><i class="bi bi-download"></i></a>
+                    <button class="btn share-copy-btn" data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'share_file' file.share_token %}" title="Copy Link"><i class="bi bi-link-45deg"></i></button>
+                    <form action="{% url 'delete_file' file.id %}" method="post" class="d-inline">{% csrf_token %}
+                        <button class="btn btn-outline-danger" title="Move to Trash" onclick="return confirm('Move to Trash?')"><i class="bi bi-trash3"></i></button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% elif not folders %}
+<div class="empty-state">
+    <i class="bi bi-cloud-arrow-up"></i>
+    <h3>Your drive is empty</h3>
+    <p>Upload your first file or create a folder to get started.</p>
+    <button class="btn btn-primary rounded-pill px-4 mt-2" data-bs-toggle="modal" data-bs-target="#uploadModal">
+        <i class="bi bi-plus-lg me-1"></i> Upload File
+    </button>
+</div>
+{% endif %}
+{% endblock %}

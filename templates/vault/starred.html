@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Starred - VSMfiles{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-star-fill me-2" style="color: var(--orange);"></i>Starred</h1>
+</div>
+
+{% if files %}
+<div class="file-table-wrap">
+<table class="file-table">
+    <thead><tr><th style="width: 40%">Name</th><th>Last Modified</th><th>File Size</th><th style="width: 130px">Actions</th></tr></thead>
+    <tbody>
+        {% for file in files %}
+        <tr>
+            <td>
+                <div class="file-name-cell">
+                    <div class="file-icon {% if file.is_pdf %}pdf{% elif file.is_image %}image{% elif file.is_document %}doc{% else %}other{% endif %}">
+                        <i class="{{ file.icon_class }}"></i>
+                    </div>
+                    <a href="{% url 'preview_file' file.id %}" class="file-name-text">{{ file.filename }}</a>
+                </div>
+            </td>
+            <td class="small text-muted">{{ file.updated_at|date:"M d, Y" }}</td>
+            <td class="small fw-semibold">{{ file.size|filesizeformat }}</td>
+            <td>
+                <div class="file-actions">
+                    <span class="star-btn starred btn" data-url="{% url 'toggle_star' file.id %}"><i class="bi bi-star-fill"></i></span>
+                    <a href="{% url 'download_file' file.id %}" class="btn" title="Download"><i class="bi bi-download"></i></a>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-star"></i>
+    <h3>No starred files</h3>
+    <p>Click the star icon on any file to add it here for quick access.</p>
+</div>
+{% endif %}
+{% endblock %}

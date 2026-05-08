@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Version History - {{ file.filename }} - VSMfiles{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-clock-history text-info me-2"></i>Version History</h1>
+        <p class="text-secondary mb-0">{{ file.filename }} • Current: v{{ file.version }}</p>
+    </div>
+    <a href="{% url 'preview_file' file.id %}" class="btn btn-outline-light rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i> Back to Preview
+    </a>
+</div>
+
+<!-- Current Version -->
+<div style="background: var(--bg-card); border: 1px solid var(--accent); border-radius: 14px; padding: 20px; margin-bottom: 16px;">
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-primary rounded-pill px-3 py-2">v{{ file.version }}</span>
+            <div>
+                <div class="fw-semibold">Current Version</div>
+                <div class="text-secondary small">{{ file.size|filesizeformat }} • {{ file.updated_at|date:"M d, Y h:i A" }}</div>
+            </div>
+        </div>
+        <span class="badge bg-success rounded-pill">Active</span>
+    </div>
+</div>
+
+<!-- Previous Versions -->
+{% if versions %}
+<div class="section-title">Previous Versions</div>
+{% for ver in versions %}
+<div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 14px; padding: 20px; margin-bottom: 8px;">
+    <div class="d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-secondary rounded-pill px-3 py-2">v{{ ver.version_number }}</span>
+            <div>
+                <div class="fw-semibold">Version {{ ver.version_number }}</div>
+                <div class="text-secondary small">{{ ver.size|filesizeformat }} • {{ ver.created_at|date:"M d, Y h:i A" }}{% if ver.created_by %} • by {{ ver.created_by.username }}{% endif %}</div>
+            </div>
+        </div>
+        <span class="text-secondary small">{{ ver.created_at|timesince }} ago</span>
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-clock-history"></i>
+    <h3>No previous versions</h3>
+    <p>Re-upload the same filename to create a version history.</p>
+</div>
+{% endif %}
+{% endblock %}

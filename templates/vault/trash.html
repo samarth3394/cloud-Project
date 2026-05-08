@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Trash - VSMfiles{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-trash3 me-2" style="color: var(--red);"></i>Trash</h1>
+    {% if files %}
+    <form action="{% url 'empty_trash' %}" method="post">{% csrf_token %}
+        <button class="btn btn-outline-danger rounded-pill px-3 fw-semibold" onclick="return confirm('Permanently delete ALL trashed files?')">
+            <i class="bi bi-trash3 me-1"></i> Empty Trash
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+{% if files %}
+<div class="file-table-wrap">
+<table class="file-table">
+    <thead>
+        <tr>
+            <th style="width: 40%">Name</th>
+            <th>Deleted</th>
+            <th>File Size</th>
+            <th style="width: 150px">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for file in files %}
+        <tr>
+            <td>
+                <div class="file-name-cell">
+                    <div class="file-icon {% if file.is_pdf %}pdf{% elif file.is_image %}image{% elif file.is_document %}doc{% else %}other{% endif %}">
+                        <i class="{{ file.icon_class }}"></i>
+                    </div>
+                    <span class="fw-semibold">{{ file.filename }}</span>
+                </div>
+            </td>
+            <td class="small text-muted">{{ file.trashed_at|timesince }} ago</td>
+            <td class="small fw-semibold">{{ file.size|filesizeformat }}</td>
+            <td>
+                <div class="d-flex gap-1">
+                    <form action="{% url 'restore_file' file.id %}" method="post" class="d-inline">{% csrf_token %}
+                        <button class="btn btn-sm btn-outline-success rounded-pill px-3" title="Restore"><i class="bi bi-arrow-counterclockwise me-1"></i>Restore</button>
+                    </form>
+                    <form action="{% url 'permanent_delete' file.id %}" method="post" class="d-inline">{% csrf_token %}
+                        <button class="btn btn-sm btn-outline-danger rounded-pill px-3" title="Delete Forever" onclick="return confirm('Permanently delete this file?')"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="bi bi-trash3"></i>
+    <h3>Trash is empty</h3>
+    <p>Items in Trash are automatically deleted after 30 days.</p>
+</div>
+{% endif %}
+{% endblock %}

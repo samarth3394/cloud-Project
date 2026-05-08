@@ -1,0 +1,14 @@
+*.py[cod]
+__pycache__/
+*.so
+.env
+db.sqlite3
+staticfiles/
+media/
+firebase-credentials.json
+.venv/
+env/
+venv/
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}{{ file.filename }} - Preview - VSMfiles{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>
+            <div class="file-icon d-inline-flex me-2 {% if file.is_pdf %}pdf{% elif file.is_image %}image{% elif file.is_document %}doc{% elif file.is_video %}video{% else %}other{% endif %}" style="width:36px;height:36px;">
+                <i class="{{ file.icon_class }}"></i>
+            </div>
+            {{ file.filename }}
+            {% if file.version > 1 %}<span class="badge bg-primary bg-opacity-10 text-primary ms-1 small">v{{ file.version }}</span>{% endif %}
+        </h1>
+        <p class="text-muted mb-0 small">{{ file.size|filesizeformat }} • Uploaded {{ file.uploaded_at|date:"M d, Y" }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if is_owner %}
+        <a href="{% url 'file_versions' file.id %}" class="btn btn-light rounded-pill px-3 fw-semibold border"><i class="bi bi-clock-history me-1"></i>Versions</a>
+        <button class="btn btn-light rounded-pill px-3 fw-semibold border" data-bs-toggle="modal" data-bs-target="#shareModal"><i class="bi bi-share me-1"></i>Share</button>
+        {% endif %}
+        <a href="{% url 'download_file' file.id %}" class="btn btn-primary rounded-pill px-3 fw-semibold"><i class="bi bi-download me-1"></i>Download</a>
+    </div>
+</div>
+
+<!-- Preview Area -->
+<div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); min-height: 400px; display: flex; align-items: center; justify-content: center;">
+    {% if file.is_image %}
+        <img src="{{ preview_url }}" alt="{{ file.filename }}" style="max-width: 100%; max-height: 600px; border-radius: 8px;">
+    {% elif file.is_pdf %}
+        <iframe src="{{ preview_url }}" style="width: 100%; height: 600px; border: none; border-radius: 8px;"></iframe>
+    {% elif file.is_video %}
+        <video controls style="max-width: 100%; max-height: 500px; border-radius: 8px;">
+            <source src="{{ preview_url }}" type="{{ file.file_type }}">
+        </video>
+    {% elif file.is_audio %}
+        <div class="text-center">
+            <i class="bi bi-music-note-beamed display-1" style="color: var(--orange);"></i>
+            <p class="mt-3 fw-semibold">{{ file.filename }}</p>
+            <audio controls class="mt-2"><source src="{{ preview_url }}" type="{{ file.file_type }}"></audio>
+        </div>
+    {% else %}
+        <div class="text-center">
+            <i class="bi bi-file-earmark display-1" style="color: var(--blue-200);"></i>
+            <p class="mt-3 fw-semibold">No preview available</p>
+            <p class="text-muted small">Download the file to view its contents.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Share Modal -->
+{% if is_owner %}
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Share File</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="{% url 'share_file_with_user' file.id %}" method="post">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <input type="text" name="username" class="form-control py-2 mb-3" placeholder="Enter username" required>
+                    <select name="permission" class="form-select py-2">
+                        <option value="view">Can View</option>
+                        <option value="edit">Can Edit</option>
+                    </select>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4">Share</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

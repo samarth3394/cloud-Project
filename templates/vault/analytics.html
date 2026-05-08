@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Storage Analytics - VSMfiles{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-pie-chart me-2" style="color: var(--purple);"></i>Storage Analytics</h1>
+</div>
+
+<div class="row g-4">
+    <!-- Donut Chart -->
+    <div class="col-lg-5">
+        <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow-sm);">
+            <h6 class="fw-bold mb-3">Storage Usage</h6>
+            <div style="text-align: center; padding: 16px 0;">
+                <svg viewBox="0 0 200 200" width="200" height="200">
+                    <circle cx="100" cy="100" r="80" fill="none" stroke="var(--blue-50)" stroke-width="20"/>
+                    <circle cx="100" cy="100" r="80" fill="none" stroke="url(#grad)" stroke-width="20"
+                        stroke-dasharray="{{ storage_stats.percent|default:0.5 }} {% widthratio 100 1 1 %}"
+                        stroke-dashoffset="25" stroke-linecap="round"
+                        style="transition: stroke-dasharray 1s ease;"/>
+                    <defs><linearGradient id="grad"><stop offset="0%" stop-color="var(--blue-500)"/><stop offset="100%" stop-color="var(--purple)"/></linearGradient></defs>
+                    <text x="100" y="92" text-anchor="middle" fill="var(--text-dark)" font-size="28" font-weight="800">{{ storage_stats.percent }}%</text>
+                    <text x="100" y="116" text-anchor="middle" fill="var(--text-light)" font-size="13" font-weight="500">used</text>
+                </svg>
+            </div>
+            <div class="text-center">
+                <div class="fw-bold fs-5">{{ storage_stats.total_used|filesizeformat }}</div>
+                <div class="text-muted small">of {{ storage_stats.max_storage|filesizeformat }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <!-- Stats Cards -->
+        <div class="row g-3 mb-3">
+            <div class="col-6">
+                <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm);">
+                    <i class="bi bi-file-earmark" style="font-size: 1.5rem; color: var(--blue-600);"></i>
+                    <div class="fw-bold fs-3 mt-2">{{ storage_stats.total_files }}</div>
+                    <div class="text-muted small fw-semibold">Total Files</div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm);">
+                    <i class="bi bi-image" style="font-size: 1.5rem; color: var(--green);"></i>
+                    <div class="fw-bold fs-3 mt-2">{{ storage_stats.total_images }}</div>
+                    <div class="text-muted small fw-semibold">Photos</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Type Breakdown -->
+        <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm);">
+            <h6 class="fw-bold mb-3">File Types Breakdown</h6>
+            {% for type_name, data in type_breakdown.items %}
+            <div class="d-flex align-items-center justify-content-between py-2 {% if not forloop.last %}border-bottom{% endif %}" style="border-color: var(--border-light) !important;">
+                <div class="d-flex align-items-center gap-3">
+                    {% if type_name == 'images' %}
+                        <div style="width:32px;height:32px;border-radius:8px;background:#f0fdf4;display:flex;align-items:center;justify-content:center;"><i class="bi bi-image" style="color:var(--green);"></i></div>
+                    {% elif type_name == 'documents' %}
+                        <div style="width:32px;height:32px;border-radius:8px;background:#eff6ff;display:flex;align-items:center;justify-content:center;"><i class="bi bi-file-earmark-word" style="color:var(--blue-600);"></i></div>
+                    {% elif type_name == 'pdfs' %}
+                        <div style="width:32px;height:32px;border-radius:8px;background:#fef2f2;display:flex;align-items:center;justify-content:center;"><i class="bi bi-file-earmark-pdf" style="color:var(--red);"></i></div>
+                    {% elif type_name == 'videos' %}
+                        <div style="width:32px;height:32px;border-radius:8px;background:#faf5ff;display:flex;align-items:center;justify-content:center;"><i class="bi bi-camera-video" style="color:var(--purple);"></i></div>
+                    {% else %}
+                        <div style="width:32px;height:32px;border-radius:8px;background:var(--blue-50);display:flex;align-items:center;justify-content:center;"><i class="bi bi-file-earmark" style="color:var(--text-light);"></i></div>
+                    {% endif %}
+                    <span class="fw-semibold" style="text-transform: capitalize;">{{ type_name }}</span>
+                </div>
+                <span class="text-muted small">{{ data.count }} files • {{ data.size|filesizeformat }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

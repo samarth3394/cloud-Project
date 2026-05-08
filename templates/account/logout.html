@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load i18n %}
+
+{% block title %}Sign Out - VSMfiles{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center" style="margin-top: 80px;">
+    <div class="col-md-4">
+        <div style="background: var(--bg-white); border: 1px solid var(--border); border-radius: 20px; padding: 40px; text-align: center; box-shadow: var(--shadow-lg);">
+            <i class="bi bi-box-arrow-right display-4" style="color: var(--red);"></i>
+            <h3 class="fw-bold mt-3">Sign Out</h3>
+            <p class="text-muted">Are you sure you want to sign out?</p>
+            <form method="post" action="{% url 'account_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger rounded-pill px-5 fw-bold mt-2">Sign Out</button>
+            </form>
+            <a href="{% url 'dashboard' %}" class="btn btn-link mt-2 text-muted">Cancel</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
